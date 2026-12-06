@@ -11,7 +11,7 @@ OpenScad script to create a silicone mold with the following steps:
 - create a filling hole (diameter 30 mm) at the top of the shape (for filling the silicone fluid). The hole can go through the whole mold shape.
 - create a filling cross with the same dimensions as the previous one at the top of the shape (for filling the silicone fluid). The cross can go through the whole mold shape.
 - Create a base plate starting 2 mm above the z level and having 6 mm thickness towards negative z level. The base plate dimensions should be 10 mm exceeding to the outer rim.
-- Subtract the `silicone_mold` shape from the base plate. But keep the `silicone_mold` shape.
+- Subtract the `outer_3d` shape from the base plate. But keep the `outer_3d` shape.
 - Move the base plate 20 mm in negative z direction.
 
 It seems that the OpenScript requires the dimension of the input stl. Create a wrapper bash script to set these parameters in the call.

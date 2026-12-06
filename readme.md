@@ -66,6 +66,6 @@ MOLD_FILLING_HOLE_DIAMETER=30 \
 - An 8 mm-wide cross is joined to that hull; each cross dimension extends 3 mm beyond the corresponding inner-hull dimension.
 - The outer shell is formed by expanding the `silicone_mold` hull by 5 mm in X/Y and 4 mm upward, then subtracting `silicone_mold`.
 - The shell has a 0.05 mm split at X=0, an open bottom cut at Z=0 (±0.001 mm), a 30 mm-diameter vertical fill hole, and a filling cross with the same 8 mm bar width and cross dimensions.
-- The base plate is 10 mm larger than the outer rim in each overall X/Y dimension (5 mm extra on each side). It is 6 mm thick, spans Z=-4 to Z=+2 before being moved 20 mm down, and has the `silicone_mold` shape subtracted from it.
+- The base plate is 10 mm larger than the outer rim in each overall X/Y dimension (5 mm extra on each side). It is 6 mm thick, spans Z=-4 to Z=+2 before being moved 20 mm down, and has the `outer_3d` shape subtracted from it.
 
 The parameters and geometry are defined in [`monk_01_waxgen.scad`](./monk_01_waxgen.scad); the wrapper is [`build_mold.sh`](./build_mold.sh).

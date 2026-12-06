@@ -188,7 +188,7 @@ module base_plate() {
                     base_plate_thickness
                 ], center = true);
             }
-            silicone_mold();
+            outer_3d();
         }
     }
 }
