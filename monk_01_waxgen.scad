@@ -13,15 +13,15 @@ source_min_z = undef;
 source_max_z = undef;
 
 inner_expand = 5;
-outer_xy_expand = 2;
+outer_xy_expand = 5;
 outer_top_expand = 4;
-cross_width = 5;
+cross_width = 8;
 cross_extent = 3;
 bottom_cut_half_thickness = 0.001;
 cut_margin = 1;
 slice_width = 0.05;
 slice_x = 0;
-filling_hole_diameter = 20;
+filling_hole_diameter = 30;
 base_plate_total_extra = 10;
 base_plate_top_z = 2;
 base_plate_thickness = 6;
@@ -126,6 +126,21 @@ module filling_hole() {
     }
 }
 
+module filling_cross() {
+    translate([0, 0, outer_center_z]) {
+        cube([
+            cross_x_size,
+            cross_width,
+            outer_z_size + 2 * cut_margin
+        ], center = true);
+        cube([
+            cross_width,
+            cross_y_size,
+            outer_z_size + 2 * cut_margin
+        ], center = true);
+    }
+}
+
 module outer_shell() {
     difference() {
         outer_3d();
@@ -133,6 +148,7 @@ module outer_shell() {
         bottom_opening();
         x_slice();
         filling_hole();
+        filling_cross();
     }
 }
 

@@ -41,6 +41,26 @@ if [[ "$left_output_stl" == "$input_stl"
     exit 2
 fi
 
+inner_expand="${MOLD_INNER_EXPAND:-5}"
+outer_xy_expand="${MOLD_OUTER_XY_EXPAND:-5}"
+cross_width="${MOLD_CROSS_WIDTH:-8}"
+cross_extent="${MOLD_CROSS_EXTENT:-3}"
+filling_hole_diameter="${MOLD_FILLING_HOLE_DIAMETER:-30}"
+
+for parameter in \
+    "MOLD_INNER_EXPAND=$inner_expand" \
+    "MOLD_OUTER_XY_EXPAND=$outer_xy_expand" \
+    "MOLD_CROSS_WIDTH=$cross_width" \
+    "MOLD_CROSS_EXTENT=$cross_extent" \
+    "MOLD_FILLING_HOLE_DIAMETER=$filling_hole_diameter"; do
+    name="${parameter%%=*}"
+    value="${parameter#*=}"
+    if [[ ! "$value" =~ ^[+]?[0-9]+([.][0-9]+)?$ ]] || ! awk -v value="$value" 'BEGIN { exit(value <= 0) }'; then
+        echo "Error: $name must be a positive number." >&2
+        exit 2
+    fi
+done
+
 read -r min_x max_x min_y max_y min_z max_z < <(
     python3 - "$input_stl" <<'PY'
 import math
@@ -106,6 +126,11 @@ openscad_args=(
     -D "source_max_y=$max_y"
     -D "source_min_z=$min_z"
     -D "source_max_z=$max_z"
+    -D "inner_expand=$inner_expand"
+    -D "outer_xy_expand=$outer_xy_expand"
+    -D "cross_width=$cross_width"
+    -D "cross_extent=$cross_extent"
+    -D "filling_hole_diameter=$filling_hole_diameter"
     "$script_dir/monk_01_waxgen.scad"
 )
 
