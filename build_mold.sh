@@ -43,16 +43,31 @@ fi
 
 inner_expand="${MOLD_INNER_EXPAND:-5}"
 outer_xy_expand="${MOLD_OUTER_XY_EXPAND:-5}"
+outer_top_expand="${MOLD_OUTER_TOP_EXPAND:-4}"
 cross_width="${MOLD_CROSS_WIDTH:-8}"
 cross_extent="${MOLD_CROSS_EXTENT:-3}"
 filling_hole_diameter="${MOLD_FILLING_HOLE_DIAMETER:-30}"
+alpha_fraction="${MOLD_ALPHA_FRACTION:-0.005}"
+bottom_cut_half_thickness="${MOLD_BOTTOM_CUT_HALF_THICKNESS:-0.001}"
+slice_width="${MOLD_SLICE_WIDTH:-0.05}"
+base_plate_total_extra="${MOLD_BASE_PLATE_TOTAL_EXTRA:-10}"
+base_plate_top_z="${MOLD_BASE_PLATE_TOP_Z:-2}"
+base_plate_thickness="${MOLD_BASE_PLATE_THICKNESS:-6}"
+base_plate_shift_z="${MOLD_BASE_PLATE_SHIFT_Z:--20}"
 
 for parameter in \
     "MOLD_INNER_EXPAND=$inner_expand" \
     "MOLD_OUTER_XY_EXPAND=$outer_xy_expand" \
+    "MOLD_OUTER_TOP_EXPAND=$outer_top_expand" \
     "MOLD_CROSS_WIDTH=$cross_width" \
     "MOLD_CROSS_EXTENT=$cross_extent" \
-    "MOLD_FILLING_HOLE_DIAMETER=$filling_hole_diameter"; do
+    "MOLD_FILLING_HOLE_DIAMETER=$filling_hole_diameter" \
+    "MOLD_ALPHA_FRACTION=$alpha_fraction" \
+    "MOLD_BOTTOM_CUT_HALF_THICKNESS=$bottom_cut_half_thickness" \
+    "MOLD_SLICE_WIDTH=$slice_width" \
+    "MOLD_BASE_PLATE_TOTAL_EXTRA=$base_plate_total_extra" \
+    "MOLD_BASE_PLATE_TOP_Z=$base_plate_top_z" \
+    "MOLD_BASE_PLATE_THICKNESS=$base_plate_thickness"; do
     name="${parameter%%=*}"
     value="${parameter#*=}"
     if [[ ! "$value" =~ ^[+]?[0-9]+([.][0-9]+)?$ ]] || ! awk -v value="$value" 'BEGIN { exit(value <= 0) }'; then
@@ -61,8 +76,42 @@ for parameter in \
     fi
 done
 
+if ! awk -v value="$alpha_fraction" 'BEGIN { exit(value > 0 && value < 1 ? 0 : 1) }'; then
+    echo "Error: MOLD_ALPHA_FRACTION must be greater than 0 and less than 1." >&2
+    exit 2
+fi
+
+if [[ ! "$base_plate_shift_z" =~ ^[-+]?[0-9]+([.][0-9]+)?$ ]]; then
+    echo "Error: MOLD_BASE_PLATE_SHIFT_Z must be a number." >&2
+    exit 2
+fi
+
+max_faces="${MOLD_MAX_FACES:-100000}"
+if [[ ! "$max_faces" =~ ^[0-9]+$ ]] || ((max_faces < 4)); then
+    echo "Error: MOLD_MAX_FACES must be an integer of at least 4." >&2
+    exit 2
+fi
+
+venv_dir="$script_dir/.venv"
+venv_python="$venv_dir/bin/python"
+if [[ ! -x "$venv_python" ]] || ! "$venv_python" -c 'import pymeshlab' >/dev/null 2>&1; then
+    "$script_dir/setup_mold_env.sh"
+fi
+if ! "$venv_python" -c 'import pymeshlab' >/dev/null 2>&1; then
+    echo "Error: pymeshlab is unavailable in the local .venv." >&2
+    exit 1
+fi
+
+temp_dir="$(mktemp -d)"
+trap 'rm -rf -- "$temp_dir"' EXIT
+processed_stl="$temp_dir/processed.stl"
+"$venv_python" "$script_dir/preprocess_mesh.py" "$input_stl" "$processed_stl" \
+    --max-faces "$max_faces" \
+    --inner-expansion "$inner_expand" \
+    --alpha-fraction "$alpha_fraction"
+
 read -r min_x max_x min_y max_y min_z max_z < <(
-    python3 - "$input_stl" <<'PY'
+    "$venv_python" - "$processed_stl" <<'PY'
 import math
 import re
 import struct
@@ -116,7 +165,7 @@ print(*(format(value, ".17g") for pair in zip(mins, maxs) for value in pair))
 PY
 )
 
-input_stl_scad="$(python3 -c 'import json, sys; print(json.dumps(sys.argv[1]))' "$input_stl")"
+input_stl_scad="$("$venv_python" -c 'import json, sys; print(json.dumps(sys.argv[1]))' "$processed_stl")"
 
 openscad_args=(
     -D "input_stl=$input_stl_scad"
@@ -126,11 +175,17 @@ openscad_args=(
     -D "source_max_y=$max_y"
     -D "source_min_z=$min_z"
     -D "source_max_z=$max_z"
-    -D "inner_expand=$inner_expand"
     -D "outer_xy_expand=$outer_xy_expand"
+    -D "outer_top_expand=$outer_top_expand"
     -D "cross_width=$cross_width"
     -D "cross_extent=$cross_extent"
     -D "filling_hole_diameter=$filling_hole_diameter"
+    -D "bottom_cut_half_thickness=$bottom_cut_half_thickness"
+    -D "slice_width=$slice_width"
+    -D "base_plate_total_extra=$base_plate_total_extra"
+    -D "base_plate_top_z=$base_plate_top_z"
+    -D "base_plate_thickness=$base_plate_thickness"
+    -D "base_plate_shift_z=$base_plate_shift_z"
     "$script_dir/monk_01_waxgen.scad"
 )
 

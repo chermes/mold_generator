@@ -1,3 +1,4 @@
 *.stl
 *.swp
+.venv/
 x3g

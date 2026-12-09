@@ -1,5 +1,5 @@
 /*
-Run build_mold.sh to calculate the input STL bounds and pass them to OpenSCAD.
+Run build_mold.sh to repair, expand, and reduce the input STL before importing it.
 */
 
 $fn = 64;
@@ -12,7 +12,6 @@ source_max_y = undef;
 source_min_z = undef;
 source_max_z = undef;
 
-inner_expand = 5;
 outer_xy_expand = 5;
 outer_top_expand = 4;
 cross_width = 8;
@@ -39,9 +38,9 @@ source_x_size = source_max_x - source_min_x;
 source_y_size = source_max_y - source_min_y;
 source_z_size = source_max_z - source_min_z;
 
-inner_x_size = source_x_size + 2 * inner_expand;
-inner_y_size = source_y_size + 2 * inner_expand;
-inner_z_size = source_z_size + inner_expand;
+inner_x_size = source_x_size;
+inner_y_size = source_y_size;
+inner_z_size = source_z_size;
 cross_x_size = inner_x_size + cross_extent;
 cross_y_size = inner_y_size + cross_extent;
 outer_x_size = cross_x_size + 2 * outer_xy_expand;
@@ -63,15 +62,8 @@ module centered_stl() {
     }
 }
 
-module inner_convex() {
-    minkowski() {
-        hull() {
-            centered_stl();
-        }
-        translate([-inner_expand, -inner_expand, 0]) {
-            cube([2 * inner_expand, 2 * inner_expand, inner_expand]);
-        }
-    }
+module inner_hull() {
+    centered_stl();
 }
 
 module cross_shape() {
@@ -83,18 +75,19 @@ module cross_shape() {
 
 module silicone_mold() {
     union() {
-        inner_convex();
+        inner_hull();
         cross_shape();
     }
 }
 
 module outer_3d() {
-    minkowski() {
-        hull() {
+    hull() {
+        silicone_mold();
+        translate([-outer_xy_expand, -outer_xy_expand, 0]) {
             silicone_mold();
         }
-        translate([-outer_xy_expand, -outer_xy_expand, 0]) {
-            cube([2 * outer_xy_expand, 2 * outer_xy_expand, outer_top_expand]);
+        translate([outer_xy_expand, outer_xy_expand, outer_top_expand]) {
+            silicone_mold();
         }
     }
 }
