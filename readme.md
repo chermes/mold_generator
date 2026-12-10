@@ -99,3 +99,7 @@ MOLD_BASE_PLATE_CLEARANCE=0.05 \
 - The base plate is 10 mm larger than the outer rim in each overall X/Y dimension (5 mm extra on each side). It is 5 mm thick and spans Z=+3 to Z=+8, with no Z shift. The subtraction uses `outer_3d` with its bottom opening retained and a configurable 0.05 mm 3D printer clearance (default `MOLD_BASE_PLATE_CLEARANCE=0.05`).
 
 The parameters and geometry are defined in [`monk_01_waxgen.scad`](./monk_01_waxgen.scad); the wrapper is [`build_mold.sh`](./build_mold.sh).
+
+## Example
+
+See the [example directory](./example/) for a small test STL, build instructions, and images illustrating the preprocessing and mold-export flow.

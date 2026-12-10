@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="390" viewBox="0 0 1100 390" role="img" aria-labelledby="title desc">
+  <title id="title">Mold generator example build flow</title>
+  <desc id="desc">The test STL is preprocessed in a temporary copy, OpenSCAD builds the mold, and three separate STL files are exported.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#64748b"/>
+    </marker>
+    <linearGradient id="box" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#f1f5f9"/>
+    </linearGradient>
+  </defs>
+  <rect width="1100" height="390" rx="22" fill="#f8fafc"/>
+  <text x="42" y="52" fill="#0f172a" font-family="sans-serif" font-size="25" font-weight="700">Example build flow</text>
+  <text x="42" y="80" fill="#475569" font-family="sans-serif" font-size="15">Original sample mesh stays unchanged; intermediate processing happens in a temporary directory.</text>
+  <g font-family="sans-serif">
+    <rect x="38" y="128" width="220" height="172" rx="16" fill="url(#box)" stroke="#cbd5e1" stroke-width="2"/>
+    <circle cx="70" cy="158" r="17" fill="#2563eb"/><text x="70" y="164" fill="white" text-anchor="middle" font-size="16" font-weight="700">1</text>
+    <text x="98" y="164" fill="#0f172a" font-size="17" font-weight="700">Input STL</text>
+    <path d="M100 190 H174 L194 210 V264 H100 Z M174 190 V210 H194 M111 231 L130 216 L149 233 L170 214 L186 236 M111 231 L124 251 L149 233 L162 253 L186 236 M130 216 L124 251 M170 214 L162 253"
+          fill="#dbeafe" stroke="#2563eb" stroke-width="2" stroke-linejoin="round"/>
+    <text x="148" y="287" fill="#475569" text-anchor="middle" font-family="monospace" font-size="12">test_object.stl</text>
+
+    <line x1="263" y1="215" x2="303" y2="215" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <rect x="313" y="128" width="245" height="172" rx="16" fill="url(#box)" stroke="#cbd5e1" stroke-width="2"/>
+    <circle cx="345" cy="158" r="17" fill="#0f766e"/><text x="345" y="164" fill="white" text-anchor="middle" font-size="16" font-weight="700">2</text>
+    <text x="373" y="164" fill="#0f172a" font-size="17" font-weight="700">Preprocess</text>
+    <text x="338" y="205" fill="#334155" font-size="14">PyMeshLab in local .venv</text>
+    <text x="338" y="231" fill="#334155" font-size="14">Repair + Alpha Wrap</text>
+    <text x="338" y="257" fill="#334155" font-size="14">Reduce + validate mesh</text>
+    <text x="338" y="282" fill="#64748b" font-size="12">temporary processed copy</text>
+
+    <line x1="563" y1="215" x2="603" y2="215" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <rect x="613" y="128" width="210" height="172" rx="16" fill="url(#box)" stroke="#cbd5e1" stroke-width="2"/>
+    <circle cx="645" cy="158" r="17" fill="#7c3aed"/><text x="645" y="164" fill="white" text-anchor="middle" font-size="16" font-weight="700">3</text>
+    <text x="673" y="164" fill="#0f172a" font-size="17" font-weight="700">OpenSCAD</text>
+    <path d="M664 206 L706 188 L763 209 L721 229 Z M664 206 L664 248 L721 270 L721 229 Z M721 229 L763 209 L763 251 L721 270 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="718" y="287" fill="#475569" text-anchor="middle" font-size="13">model three parts</text>
+
+    <line x1="828" y1="215" x2="868" y2="215" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <rect x="878" y="128" width="184" height="172" rx="16" fill="url(#box)" stroke="#cbd5e1" stroke-width="2"/>
+    <circle cx="910" cy="158" r="17" fill="#c2410c"/><text x="910" y="164" fill="white" text-anchor="middle" font-size="16" font-weight="700">4</text>
+    <text x="938" y="164" fill="#0f172a" font-size="17" font-weight="700">STL exports</text>
+    <rect x="910" y="196" width="118" height="22" rx="4" fill="#fb923c"/>
+    <rect x="910" y="229" width="118" height="22" rx="4" fill="#fdba74"/>
+    <rect x="910" y="262" width="118" height="22" rx="4" fill="#94a3b8"/>
+    <text x="969" y="212" fill="#431407" text-anchor="middle" font-size="11">left mold</text>
+    <text x="969" y="245" fill="#431407" text-anchor="middle" font-size="11">right mold</text>
+    <text x="969" y="278" fill="#0f172a" text-anchor="middle" font-size="11">base plate</text>
+  </g>
+</svg>
