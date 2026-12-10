@@ -183,6 +183,35 @@ openscad_args=(
     "$script_dir/monk_01_waxgen.scad"
 )
 
-openscad -D 'export_part="silicone_left"' "${openscad_args[@]}" -o "$left_output_stl"
-openscad -D 'export_part="silicone_right"' "${openscad_args[@]}" -o "$right_output_stl"
-openscad -D 'export_part="base_plate"' "${openscad_args[@]}" -o "$base_plate_output_stl"
+openscad -D 'export_part="silicone_left"' "${openscad_args[@]}" -o "$left_output_stl" &
+left_pid=$!
+openscad -D 'export_part="silicone_right"' "${openscad_args[@]}" -o "$right_output_stl" &
+right_pid=$!
+openscad -D 'export_part="base_plate"' "${openscad_args[@]}" -o "$base_plate_output_stl" &
+base_plate_pid=$!
+
+left_status=0
+right_status=0
+base_plate_status=0
+if wait "$left_pid"; then
+    :
+else
+    left_status=$?
+fi
+if wait "$right_pid"; then
+    :
+else
+    right_status=$?
+fi
+if wait "$base_plate_pid"; then
+    :
+else
+    base_plate_status=$?
+fi
+
+if ((left_status != 0 || right_status != 0 || base_plate_status != 0)); then
+    ((left_status == 0)) || echo "Error: silicone left export failed (exit $left_status): $left_output_stl" >&2
+    ((right_status == 0)) || echo "Error: silicone right export failed (exit $right_status): $right_output_stl" >&2
+    ((base_plate_status == 0)) || echo "Error: base plate export failed (exit $base_plate_status): $base_plate_output_stl" >&2
+    exit 1
+fi

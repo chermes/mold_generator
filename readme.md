@@ -58,7 +58,7 @@ You can provide a different input STL and/or output paths:
 ./build_mold.sh [input.stl] [left.stl] [right.stl] [base-plate.stl]
 ```
 
-The wrapper preprocesses the STL in a temporary directory, then reads the processed mesh bounds and passes that mesh to OpenSCAD. PyMeshLab repairs common mesh defects and uses an Alpha Wrap offset to prepare the expanded inner shape before OpenSCAD loads it. This approximates the requested 6 mm Minkowski expansion while avoiding OpenSCAD's failing Minkowski operation on this input. The wrap is a geometric approximation and may soften details below its alpha scale.
+The wrapper preprocesses the STL in a temporary directory, then reads the processed mesh bounds and passes that mesh to OpenSCAD. PyMeshLab repairs common mesh defects and uses an Alpha Wrap offset to prepare the expanded inner shape before OpenSCAD loads it. This approximates the requested 6 mm Minkowski expansion while avoiding OpenSCAD's failing Minkowski operation on this input. The wrap is a geometric approximation and may soften details below its alpha scale. After preprocessing, the three independent OpenSCAD exports run concurrently, reducing total wall time at the cost of higher peak CPU and memory use.
 
 Preprocessing also reduces the mesh to at most 10,000 triangles by default and verifies that the output is closed, manifold, and free of detected self-intersections. This lower limit keeps the all-direction outer hull tractable in OpenSCAD. The input STL is never modified.
 
