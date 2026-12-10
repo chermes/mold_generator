@@ -23,8 +23,8 @@ slice_x = 0;
 filling_hole_diameter = 30;
 base_plate_total_extra = 10;
 base_plate_top_z = 2;
-base_plate_thickness = 6;
-base_plate_shift_z = -20;
+base_plate_thickness = 5;
+base_plate_clearance = 0.05;
 export_part = "silicone_left";
 
 assert(
@@ -104,6 +104,25 @@ module bottom_opening() {
     }
 }
 
+module outer_3d_with_bottom_opening() {
+    difference() {
+        outer_3d();
+        bottom_opening();
+    }
+}
+
+module outer_3d_for_base_plate() {
+    hull() {
+        for (x = [-base_plate_clearance, base_plate_clearance],
+             y = [-base_plate_clearance, base_plate_clearance],
+             z = [-base_plate_clearance, base_plate_clearance]) {
+            translate([x, y, z]) {
+                outer_3d_with_bottom_opening();
+            }
+        }
+    }
+}
+
 module x_slice() {
     translate([slice_x, 0, outer_center_z]) {
         cube([
@@ -176,17 +195,15 @@ module mold_right() {
 }
 
 module base_plate() {
-    translate([0, 0, base_plate_shift_z]) {
-        difference() {
-            translate([0, 0, base_plate_center_z]) {
-                cube([
-                    base_plate_x_size,
-                    base_plate_y_size,
-                    base_plate_thickness
-                ], center = true);
-            }
-            outer_3d();
+    difference() {
+        translate([0, 0, base_plate_center_z]) {
+            cube([
+                base_plate_x_size,
+                base_plate_y_size,
+                base_plate_thickness
+            ], center = true);
         }
+        outer_3d_for_base_plate();
     }
 }
 

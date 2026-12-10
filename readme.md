@@ -85,8 +85,8 @@ MOLD_BOTTOM_CUT_HALF_THICKNESS=0.001 \
 MOLD_SLICE_WIDTH=0.05 \
 MOLD_BASE_PLATE_TOTAL_EXTRA=10 \
 MOLD_BASE_PLATE_TOP_Z=2 \
-MOLD_BASE_PLATE_THICKNESS=6 \
-MOLD_BASE_PLATE_SHIFT_Z=-20 \
+MOLD_BASE_PLATE_THICKNESS=5 \
+MOLD_BASE_PLATE_CLEARANCE=0.05 \
 ./build_mold.sh
 ```
 
@@ -96,6 +96,6 @@ MOLD_BASE_PLATE_SHIFT_Z=-20 \
 - An 8 mm-wide cross is joined to that hull; each cross dimension extends 3 mm beyond the corresponding inner-hull dimension.
 - The outer shell is formed from a hull of `silicone_mold` expanded 5 mm in X, Y, and Z, then subtracting `silicone_mold`.
 - The shell has a 0.05 mm split at X=0, an open bottom cut at Z=6 mm (±0.001 mm) with material below the cut removed, a 30 mm-diameter vertical fill hole, and a filling cross with the same 8 mm bar width and cross dimensions.
-- The base plate is 10 mm larger than the outer rim in each overall X/Y dimension (5 mm extra on each side). It is 6 mm thick, spans Z=+2 to Z=+8 before being moved 20 mm down (final Z=-18 to Z=-12), and has the `outer_3d` shape subtracted from it.
+- The base plate is 10 mm larger than the outer rim in each overall X/Y dimension (5 mm extra on each side). It is 5 mm thick and spans Z=+3 to Z=+8, with no Z shift. The subtraction uses `outer_3d` with its bottom opening retained and a configurable 0.05 mm 3D printer clearance (default `MOLD_BASE_PLATE_CLEARANCE=0.05`).
 
 The parameters and geometry are defined in [`monk_01_waxgen.scad`](./monk_01_waxgen.scad); the wrapper is [`build_mold.sh`](./build_mold.sh).

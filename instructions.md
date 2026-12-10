@@ -10,9 +10,8 @@ OpenScad script to create a silicone mold with the following steps:
 - create a single plate in x direction with width of 0.05 mm to slice (subtract) the result shape from this slice
 - create a filling hole (diameter 30 mm) at the top of the shape (for filling the silicone fluid). The hole can go through the whole mold shape.
 - create a filling cross with the same dimensions as the previous one at the top of the shape (for filling the silicone fluid). The cross can go through the whole mold shape.
-- Create a base plate whose top is Z=8 mm (2 mm plus the 6 mm PyMeshLab Alpha Wrap offset), with 6 mm thickness extending down. The base plate dimensions should exceed the outer rim by 10 mm.
-- Subtract the `outer_3d` shape from the base plate. But keep the `outer_3d` shape.
-- Move the base plate 20 mm in negative z direction.
+- Create a base plate whose top is Z=8 mm (2 mm plus the 6 mm PyMeshLab Alpha Wrap offset), with 5 mm thickness extending down. The base plate dimensions should exceed the outer rim by 10 mm.
+- Subtract the `outer_3d` shape from the base plate but with additional 3d printer margin (0.05mm). `outer_3d` should already include the bottom opening. But keep the `outer_3d` shape.
 
 It seems that the OpenScript requires the dimension of the input stl. Create a wrapper bash script to set these parameters in the call.
 The wrapper should allow to build and export the three shape objects (silicone_mold left /right, base plate) in separate stl file.

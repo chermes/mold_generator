@@ -51,8 +51,8 @@ bottom_cut_half_thickness="${MOLD_BOTTOM_CUT_HALF_THICKNESS:-0.001}"
 slice_width="${MOLD_SLICE_WIDTH:-0.05}"
 base_plate_total_extra="${MOLD_BASE_PLATE_TOTAL_EXTRA:-10}"
 base_plate_top_z="${MOLD_BASE_PLATE_TOP_Z:-2}"
-base_plate_thickness="${MOLD_BASE_PLATE_THICKNESS:-6}"
-base_plate_shift_z="${MOLD_BASE_PLATE_SHIFT_Z:--20}"
+base_plate_thickness="${MOLD_BASE_PLATE_THICKNESS:-5}"
+base_plate_clearance="${MOLD_BASE_PLATE_CLEARANCE:-0.05}"
 
 for parameter in \
     "MOLD_INNER_EXPAND=$inner_expand" \
@@ -65,7 +65,8 @@ for parameter in \
     "MOLD_SLICE_WIDTH=$slice_width" \
     "MOLD_BASE_PLATE_TOTAL_EXTRA=$base_plate_total_extra" \
     "MOLD_BASE_PLATE_TOP_Z=$base_plate_top_z" \
-    "MOLD_BASE_PLATE_THICKNESS=$base_plate_thickness"; do
+    "MOLD_BASE_PLATE_THICKNESS=$base_plate_thickness" \
+    "MOLD_BASE_PLATE_CLEARANCE=$base_plate_clearance"; do
     name="${parameter%%=*}"
     value="${parameter#*=}"
     if [[ ! "$value" =~ ^[+]?[0-9]+([.][0-9]+)?$ ]] || ! awk -v value="$value" 'BEGIN { exit(value <= 0) }'; then
@@ -76,11 +77,6 @@ done
 
 if ! awk -v value="$alpha_fraction" 'BEGIN { exit(value > 0 && value < 1 ? 0 : 1) }'; then
     echo "Error: MOLD_ALPHA_FRACTION must be greater than 0 and less than 1." >&2
-    exit 2
-fi
-
-if [[ ! "$base_plate_shift_z" =~ ^[-+]?[0-9]+([.][0-9]+)?$ ]]; then
-    echo "Error: MOLD_BASE_PLATE_SHIFT_Z must be a number." >&2
     exit 2
 fi
 
@@ -183,7 +179,7 @@ openscad_args=(
     -D "base_plate_total_extra=$base_plate_total_extra"
     -D "base_plate_top_z=$base_plate_top_z"
     -D "base_plate_thickness=$base_plate_thickness"
-    -D "base_plate_shift_z=$base_plate_shift_z"
+    -D "base_plate_clearance=$base_plate_clearance"
     "$script_dir/monk_01_waxgen.scad"
 )
 
