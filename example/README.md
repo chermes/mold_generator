@@ -12,13 +12,13 @@ Run the generator from the project root:
 ./example/generate_example.sh
 ```
 
-The script runs the mold wrapper, which repairs and reduces a temporary copy with the project-local `.venv`, then passes that copy and its measured bounds to OpenSCAD. It writes the left mold half, right mold half, and base plate STLs to `example/output/`, then refreshes the input and output preview images in `example/images/`. The source `test_object.stl` is never modified.
+The script runs the mold wrapper, which repairs and reduces a temporary copy with the project-local `.venv`, then passes that copy and its measured bounds to OpenSCAD. It writes the left mold half, right mold half, and base plate STLs to the project-root `output/` directory, then refreshes the input and output preview images in `example/images/`. The source `test_object.stl` is never modified.
 
 The build uses the same defaults as the normal project: a 6 mm Alpha Wrap offset, 5 mm outer expansion, 8 mm cross bars, 30 mm fill hole, a 0.05 mm split, and a 5 mm base plate with 0.05 mm clearance. The base plate top is Z=8 mm. The small test mesh is useful for exercising the complete pipeline; the fill opening is intentionally large relative to this object.
 
 ![Example flow from the source mesh through preprocessing and OpenSCAD to the three STL exports.](images/build-flow.svg)
 
-The output files are suitable for opening in a slicer or 3D viewer. Remove `example/output` when you no longer need the generated files.
+The output files are suitable for opening in a slicer or 3D viewer. Remove the project-root `output/` directory when you no longer need the generated files.
 
 ## Output STL previews
 

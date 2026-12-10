@@ -3,7 +3,7 @@ set -euo pipefail
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 project_dir="$(dirname -- "$script_dir")"
-output_dir="$script_dir/output"
+output_dir="$project_dir/output"
 images_dir="$script_dir/images"
 venv_python="$project_dir/.venv/bin/python"
 

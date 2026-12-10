@@ -3,9 +3,9 @@ set -euo pipefail
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 input_stl="${1:-"$script_dir/example/test_object.stl"}"
-left_output_stl="${2:-"$script_dir/example/output/mold_left.stl"}"
-right_output_stl="${3:-"$script_dir/example/output/mold_right.stl"}"
-base_plate_output_stl="${4:-"$script_dir/example/output/base_plate.stl"}"
+left_output_stl="${2:-"$script_dir/output/mold_left.stl"}"
+right_output_stl="${3:-"$script_dir/output/mold_right.stl"}"
+base_plate_output_stl="${4:-"$script_dir/output/base_plate.stl"}"
 
 if (($# > 4)); then
     echo "Usage: $0 [input.stl] [left.stl] [right.stl] [base-plate.stl]" >&2

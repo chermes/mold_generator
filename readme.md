@@ -46,11 +46,11 @@ Run the wrapper from this folder:
 ./build_mold.sh
 ```
 
-By default, the wrapper reads `example/test_object.stl` and writes the three exports to `example/output/`:
+By default, the wrapper reads `example/test_object.stl` and writes the three exports to the project-root `output/` directory:
 
-- `example/output/mold_left.stl`
-- `example/output/mold_right.stl`
-- `example/output/base_plate.stl`
+- `output/mold_left.stl`
+- `output/mold_right.stl`
+- `output/base_plate.stl`
 
 The wrapper creates the output directories as needed. Existing STL assets in the project root are left untouched.
 
@@ -113,12 +113,12 @@ docker build -t mold-generator .
 Mount the input STL read-only and an output directory, then pass the input and three output paths to the image. For the small example mesh:
 
 ```bash
-mkdir -p example/output
+mkdir -p output
 docker run --rm \
   --user "$(id -u):$(id -g)" \
   --env HOME=/tmp \
   --mount "type=bind,source=$PWD/example,target=/input,readonly" \
-  --mount "type=bind,source=$PWD/example/output,target=/output" \
+  --mount "type=bind,source=$PWD/output,target=/output" \
   mold-generator \
   /input/test_object.stl \
   /output/mold_left.stl \
