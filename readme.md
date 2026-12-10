@@ -100,6 +100,32 @@ MOLD_BASE_PLATE_CLEARANCE=0.05 \
 
 The parameters and geometry are defined in [`monk_01_waxgen.scad`](./monk_01_waxgen.scad); the wrapper is [`build_mold.sh`](./build_mold.sh).
 
+## Docker
+
+Build the image from the project root:
+
+```bash
+docker build -t mold-generator .
+```
+
+Mount the input STL read-only and an output directory, then pass the input and three output paths to the image. For the small example mesh:
+
+```bash
+mkdir -p example/output
+docker run --rm \
+  --user "$(id -u):$(id -g)" \
+  --env HOME=/tmp \
+  --mount "type=bind,source=$PWD/example,target=/input,readonly" \
+  --mount "type=bind,source=$PWD/example/output,target=/output" \
+  mold-generator \
+  /input/test_object.stl \
+  /output/mold_left.stl \
+  /output/mold_right.stl \
+  /output/base_plate.stl
+```
+
+The image includes OpenSCAD and a preinstalled project-local Python environment with PyMeshLab 2023.12.post3, matching the filter parameters used by the preprocessing script. The wrapper processes a temporary copy of the input, leaving the mounted source STL unchanged. The image's entrypoint is `build_mold.sh`, so replace `/input/test_object.stl` with another mounted STL path to build a different object.
+
 ## Example
 
 See the [example directory](./example/) for a small test STL, build instructions, and images illustrating the preprocessing and mold-export flow.
