@@ -4,7 +4,7 @@ Run build_mold.sh to repair, expand, and reduce the input STL before importing i
 
 $fn = 64;
 
-input_stl = "../monk_01_cleaned.stl";
+input_stl = "example/test_object.stl";
 source_min_x = undef;
 source_max_x = undef;
 source_min_y = undef;

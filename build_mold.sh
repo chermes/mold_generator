@@ -2,10 +2,10 @@
 set -euo pipefail
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-input_stl="${1:-"$script_dir/monk_01_candle.stl"}"
-left_output_stl="${2:-"$script_dir/monk_01_silicone_mold_left.stl"}"
-right_output_stl="${3:-"$script_dir/monk_01_silicone_mold_right.stl"}"
-base_plate_output_stl="${4:-"$script_dir/monk_01_base_plate.stl"}"
+input_stl="${1:-"$script_dir/example/test_object.stl"}"
+left_output_stl="${2:-"$script_dir/example/output/mold_left.stl"}"
+right_output_stl="${3:-"$script_dir/example/output/mold_right.stl"}"
+base_plate_output_stl="${4:-"$script_dir/example/output/base_plate.stl"}"
 
 if (($# > 4)); then
     echo "Usage: $0 [input.stl] [left.stl] [right.stl] [base-plate.stl]" >&2
@@ -40,6 +40,11 @@ if [[ "$left_output_stl" == "$input_stl"
     echo "Error: output files must not overwrite the input STL." >&2
     exit 2
 fi
+
+mkdir -p -- \
+    "$(dirname -- "$left_output_stl")" \
+    "$(dirname -- "$right_output_stl")" \
+    "$(dirname -- "$base_plate_output_stl")"
 
 inner_expand="${MOLD_INNER_EXPAND:-6}"
 outer_expand="${MOLD_OUTER_EXPAND:-5}"
@@ -180,7 +185,7 @@ openscad_args=(
     -D "base_plate_top_z=$base_plate_top_z"
     -D "base_plate_thickness=$base_plate_thickness"
     -D "base_plate_clearance=$base_plate_clearance"
-    "$script_dir/monk_01_waxgen.scad"
+    "$script_dir/mold_gen.scad"
 )
 
 openscad -D 'export_part="silicone_left"' "${openscad_args[@]}" -o "$left_output_stl" &

@@ -11,7 +11,7 @@ The build wrapper requires:
 - Python 3 with the `venv` module and `pip`
 - GNU `realpath` (provided by `coreutils`)
 - Internet access on first setup so `pymeshlab` can be installed into the local virtual environment
-- The input STL, `monk_01_candle.stl` by default
+- The input STL, `example/test_object.stl` by default
 
 On Ubuntu, Debian, or Ubuntu on WSL, install the command-line dependencies with:
 
@@ -46,11 +46,13 @@ Run the wrapper from this folder:
 ./build_mold.sh
 ```
 
-By default, the wrapper reads `monk_01_candle.stl` and writes:
+By default, the wrapper reads `example/test_object.stl` and writes the three exports to `example/output/`:
 
-- `monk_01_silicone_mold_left.stl`
-- `monk_01_silicone_mold_right.stl`
-- `monk_01_base_plate.stl`
+- `example/output/mold_left.stl`
+- `example/output/mold_right.stl`
+- `example/output/base_plate.stl`
+
+The wrapper creates the output directories as needed. Existing STL assets in the project root are left untouched.
 
 You can provide a different input STL and/or output paths:
 
@@ -98,7 +100,7 @@ MOLD_BASE_PLATE_CLEARANCE=0.05 \
 - The shell has a 0.05 mm split at X=0, an open bottom cut at Z=6 mm (±0.001 mm) with material below the cut removed, a 30 mm-diameter vertical fill hole, and a filling cross with the same 8 mm bar width and cross dimensions.
 - The base plate is 10 mm larger than the outer rim in each overall X/Y dimension (5 mm extra on each side). It is 5 mm thick and spans Z=+3 to Z=+8, with no Z shift. The subtraction uses `outer_3d` with its bottom opening retained and a configurable 0.05 mm 3D printer clearance (default `MOLD_BASE_PLATE_CLEARANCE=0.05`).
 
-The parameters and geometry are defined in [`monk_01_waxgen.scad`](./monk_01_waxgen.scad); the wrapper is [`build_mold.sh`](./build_mold.sh).
+The parameters and geometry are defined in [`mold_gen.scad`](./mold_gen.scad); the wrapper is [`build_mold.sh`](./build_mold.sh).
 
 ## Docker
 
