@@ -58,26 +58,25 @@ You can provide a different input STL and/or output paths:
 ./build_mold.sh [input.stl] [left.stl] [right.stl] [base-plate.stl]
 ```
 
-The wrapper preprocesses the STL in a temporary directory, then reads the processed mesh bounds and passes that mesh to OpenSCAD. PyMeshLab repairs common mesh defects and uses an Alpha Wrap offset to prepare the expanded inner shape before OpenSCAD loads it. This approximates the requested 5 mm Minkowski expansion while avoiding OpenSCAD's failing Minkowski operation on this input. The wrap is a geometric approximation and may soften details below its alpha scale.
+The wrapper preprocesses the STL in a temporary directory, then reads the processed mesh bounds and passes that mesh to OpenSCAD. PyMeshLab repairs common mesh defects and uses an Alpha Wrap offset to prepare the expanded inner shape before OpenSCAD loads it. This approximates the requested 6 mm Minkowski expansion while avoiding OpenSCAD's failing Minkowski operation on this input. The wrap is a geometric approximation and may soften details below its alpha scale.
 
-Preprocessing also reduces the mesh to at most 100,000 triangles by default and verifies that the output is closed, manifold, and free of detected self-intersections. The input STL is never modified.
+Preprocessing also reduces the mesh to at most 10,000 triangles by default and verifies that the output is closed, manifold, and free of detected self-intersections. This lower limit keeps the all-direction outer hull tractable in OpenSCAD. The input STL is never modified.
 
 Set `MOLD_MAX_FACES` to change the maximum number of triangles:
 
 ```bash
-MOLD_MAX_FACES=150000 ./build_mold.sh
+MOLD_MAX_FACES=15000 ./build_mold.sh
 ```
 
 Meshes already below the selected limit are repaired but not decimated. If preprocessing fails, the wrapper stops instead of sending the original mesh to OpenSCAD.
 
-`MOLD_INNER_EXPAND` controls the Alpha Wrap offset in millimeters, and `MOLD_ALPHA_FRACTION` controls how closely the wrap follows concave detail (default `0.005`).
+`MOLD_INNER_EXPAND` controls the Alpha Wrap offset in millimeters (default `6`), and `MOLD_ALPHA_FRACTION` controls how closely the wrap follows concave detail (default `0.005`). `MOLD_OUTER_EXPAND` controls the hull expansion in all three axes (default `5`).
 
 The geometry parameters can be overridden with environment variables:
 
 ```bash
-MOLD_INNER_EXPAND=5 \
-MOLD_OUTER_XY_EXPAND=5 \
-MOLD_OUTER_TOP_EXPAND=4 \
+MOLD_INNER_EXPAND=6 \
+MOLD_OUTER_EXPAND=5 \
 MOLD_CROSS_WIDTH=8 \
 MOLD_CROSS_EXTENT=3 \
 MOLD_FILLING_HOLE_DIAMETER=30 \
@@ -93,10 +92,10 @@ MOLD_BASE_PLATE_SHIFT_Z=-20 \
 
 ## Generated geometry
 
-- The preprocessed input is centered in X/Y and placed with its lowest Z at zero. PyMeshLab Alpha Wrap approximates a 5 mm expansion while retaining the input's non-convex shape.
+- The preprocessed input is centered in X/Y and placed with its lowest Z at zero. PyMeshLab Alpha Wrap approximates a 6 mm expansion while retaining the input's non-convex shape.
 - An 8 mm-wide cross is joined to that hull; each cross dimension extends 3 mm beyond the corresponding inner-hull dimension.
-- The outer shell is formed from a hull of `silicone_mold` expanded 5 mm in X/Y and 4 mm upward, then subtracting `silicone_mold`.
-- The shell has a 0.05 mm split at X=0, an open bottom cut at Z=0 (±0.001 mm), a 30 mm-diameter vertical fill hole, and a filling cross with the same 8 mm bar width and cross dimensions.
-- The base plate is 10 mm larger than the outer rim in each overall X/Y dimension (5 mm extra on each side). It is 6 mm thick, spans Z=-4 to Z=+2 before being moved 20 mm down, and has the `outer_3d` shape subtracted from it.
+- The outer shell is formed from a hull of `silicone_mold` expanded 5 mm in X, Y, and Z, then subtracting `silicone_mold`.
+- The shell has a 0.05 mm split at X=0, an open bottom cut at Z=6 mm (±0.001 mm) with material below the cut removed, a 30 mm-diameter vertical fill hole, and a filling cross with the same 8 mm bar width and cross dimensions.
+- The base plate is 10 mm larger than the outer rim in each overall X/Y dimension (5 mm extra on each side). It is 6 mm thick, spans Z=+2 to Z=+8 before being moved 20 mm down (final Z=-18 to Z=-12), and has the `outer_3d` shape subtracted from it.
 
 The parameters and geometry are defined in [`monk_01_waxgen.scad`](./monk_01_waxgen.scad); the wrapper is [`build_mold.sh`](./build_mold.sh).

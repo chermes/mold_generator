@@ -11,8 +11,8 @@ def main() -> None:
     )
     parser.add_argument("input_stl", type=Path)
     parser.add_argument("output_stl", type=Path)
-    parser.add_argument("--max-faces", type=int, default=100_000)
-    parser.add_argument("--inner-expansion", type=float, default=5.0)
+    parser.add_argument("--max-faces", type=int, default=10_000)
+    parser.add_argument("--inner-expansion", type=float, default=6.0)
     parser.add_argument("--alpha-fraction", type=float, default=0.005)
     args = parser.parse_args()
 

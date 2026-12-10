@@ -41,9 +41,8 @@ if [[ "$left_output_stl" == "$input_stl"
     exit 2
 fi
 
-inner_expand="${MOLD_INNER_EXPAND:-5}"
-outer_xy_expand="${MOLD_OUTER_XY_EXPAND:-5}"
-outer_top_expand="${MOLD_OUTER_TOP_EXPAND:-4}"
+inner_expand="${MOLD_INNER_EXPAND:-6}"
+outer_expand="${MOLD_OUTER_EXPAND:-5}"
 cross_width="${MOLD_CROSS_WIDTH:-8}"
 cross_extent="${MOLD_CROSS_EXTENT:-3}"
 filling_hole_diameter="${MOLD_FILLING_HOLE_DIAMETER:-30}"
@@ -57,8 +56,7 @@ base_plate_shift_z="${MOLD_BASE_PLATE_SHIFT_Z:--20}"
 
 for parameter in \
     "MOLD_INNER_EXPAND=$inner_expand" \
-    "MOLD_OUTER_XY_EXPAND=$outer_xy_expand" \
-    "MOLD_OUTER_TOP_EXPAND=$outer_top_expand" \
+    "MOLD_OUTER_EXPAND=$outer_expand" \
     "MOLD_CROSS_WIDTH=$cross_width" \
     "MOLD_CROSS_EXTENT=$cross_extent" \
     "MOLD_FILLING_HOLE_DIAMETER=$filling_hole_diameter" \
@@ -86,7 +84,7 @@ if [[ ! "$base_plate_shift_z" =~ ^[-+]?[0-9]+([.][0-9]+)?$ ]]; then
     exit 2
 fi
 
-max_faces="${MOLD_MAX_FACES:-100000}"
+max_faces="${MOLD_MAX_FACES:-10000}"
 if [[ ! "$max_faces" =~ ^[0-9]+$ ]] || ((max_faces < 4)); then
     echo "Error: MOLD_MAX_FACES must be an integer of at least 4." >&2
     exit 2
@@ -175,8 +173,8 @@ openscad_args=(
     -D "source_max_y=$max_y"
     -D "source_min_z=$min_z"
     -D "source_max_z=$max_z"
-    -D "outer_xy_expand=$outer_xy_expand"
-    -D "outer_top_expand=$outer_top_expand"
+    -D "inner_offset=$inner_expand"
+    -D "outer_expand=$outer_expand"
     -D "cross_width=$cross_width"
     -D "cross_extent=$cross_extent"
     -D "filling_hole_diameter=$filling_hole_diameter"

@@ -12,8 +12,8 @@ source_max_y = undef;
 source_min_z = undef;
 source_max_z = undef;
 
-outer_xy_expand = 5;
-outer_top_expand = 4;
+inner_offset = 6;
+outer_expand = 5;
 cross_width = 8;
 cross_extent = 3;
 bottom_cut_half_thickness = 0.001;
@@ -43,13 +43,13 @@ inner_y_size = source_y_size;
 inner_z_size = source_z_size;
 cross_x_size = inner_x_size + cross_extent;
 cross_y_size = inner_y_size + cross_extent;
-outer_x_size = cross_x_size + 2 * outer_xy_expand;
-outer_y_size = cross_y_size + 2 * outer_xy_expand;
-outer_z_size = inner_z_size + outer_top_expand;
-outer_center_z = outer_z_size / 2;
+outer_x_size = cross_x_size + 2 * outer_expand;
+outer_y_size = cross_y_size + 2 * outer_expand;
+outer_z_size = inner_z_size + 2 * outer_expand;
+outer_center_z = inner_z_size / 2;
 base_plate_x_size = outer_x_size + base_plate_total_extra;
 base_plate_y_size = outer_y_size + base_plate_total_extra;
-base_plate_center_z = base_plate_top_z - base_plate_thickness / 2;
+base_plate_center_z = base_plate_top_z + inner_offset - base_plate_thickness / 2;
 split_extent = outer_x_size + 2 * cut_margin;
 
 module centered_stl() {
@@ -82,22 +82,26 @@ module silicone_mold() {
 
 module outer_3d() {
     hull() {
-        silicone_mold();
-        translate([-outer_xy_expand, -outer_xy_expand, 0]) {
-            silicone_mold();
-        }
-        translate([outer_xy_expand, outer_xy_expand, outer_top_expand]) {
-            silicone_mold();
+        for (x = [-outer_expand, outer_expand],
+             y = [-outer_expand, outer_expand],
+             z = [-outer_expand, outer_expand]) {
+            translate([x, y, z]) {
+                silicone_mold();
+            }
         }
     }
 }
 
 module bottom_opening() {
-    cube([
-        outer_x_size + 2 * cut_margin,
-        outer_y_size + 2 * cut_margin,
-        2 * bottom_cut_half_thickness
-    ], center = true);
+    cut_top_z = inner_offset + bottom_cut_half_thickness;
+    cut_bottom_z = -outer_expand - cut_margin;
+    translate([0, 0, (cut_top_z + cut_bottom_z) / 2]) {
+        cube([
+            outer_x_size + 2 * cut_margin,
+            outer_y_size + 2 * cut_margin,
+            cut_top_z - cut_bottom_z
+        ], center = true);
+    }
 }
 
 module x_slice() {
@@ -111,7 +115,7 @@ module x_slice() {
 }
 
 module filling_hole() {
-    translate([0, 0, -cut_margin]) {
+    translate([0, 0, -outer_expand - cut_margin]) {
         cylinder(
             h = outer_z_size + 2 * cut_margin,
             d = filling_hole_diameter
